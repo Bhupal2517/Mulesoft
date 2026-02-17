@@ -1,0 +1,31 @@
+name: Deploy Mule App to CloudHub
+
+# Trigger workflow when code is pushed to main branch
+on:
+  push:
+    branches:
+      - main
+
+jobs:
+  build-and-deploy:
+    runs-on: ubuntu-latest
+
+    steps:
+      # Step 1: Checkout repository
+      - name: Checkout code
+        uses: actions/checkout@v3
+
+      # Step 2: Setup Java 8 (required for Mule 4)
+      - name: Setup Java
+        uses: actions/setup-java@v3
+        with:
+          java-version: '8'
+          distribution: 'temurin'
+
+      # Step 3: Build and deploy Mule app using CloudHub plugin
+      - name: Build & Deploy to CloudHub
+        run: mvn clean deploy -Danypoint.clientId=${{ secrets.ANYPOINT_CLIENT_ID }} -Danypoint.clientSecret=${{ secrets.ANYPOINT_CLIENT_SECRET }}
+
+      # Optional: Verify build
+      - name: Verify build
+        run: mvn verify
